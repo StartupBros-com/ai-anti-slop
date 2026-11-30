@@ -388,7 +388,7 @@
   //
   // The lists AI Anti-Slop hides from. Three come with it; the user may switch
   // them on or off and add up to customListMax more by address. Muting reads
-  // only MUTE_LIST: every other list hides replies and nothing more.
+  // only MUTE_LIST: every other list hides posts and is never used for muting.
   const BUILTIN_LISTS = Object.freeze([
     // AI Anti-Slop's own pick, on by default: two of the lists below, as
     // their published files are fetched, plus the readers' list, which AI
@@ -415,18 +415,18 @@
         }),
       ]),
       about: null,
-      note: "AI Anti-Slop's pick: clankwall's AI flags; the accounts levelsio's list marks confirmed, each with the AI or spam replies it saved as evidence; and the readers' list, the accounts three or more AI Anti-Slop readers who share their labels reported as slop. Both sites say their flags are not proof, and the readers' list counts reports, which are not proof either. Hides replies only; muting uses clankwall's AI flags.",
+      note: "AI Anti-Slop's pick: clankwall's AI flags; the accounts levelsio's list marks confirmed, each with the AI or spam replies it saved as evidence; and the readers' list, the accounts three or more AI Anti-Slop readers who share their labels reported as slop. Both sites say their flags are not proof, and the readers' list counts reports, which are not proof either. Hides posts by these accounts; muting uses clankwall's AI flags alone.",
     }),
     Object.freeze({
       id: 'clankwall-ai', name: 'clankwall: AI flags', format: 'text', on: true, mute: true,
       about: 'https://clankwall.vogel.dev/?filter=ai',
-      note: 'Accounts whose replies clankwall scored as AI. Muting uses this list. Recommended includes it, so while Recommended is on, switching this off hides no fewer replies.',
+      note: 'Accounts whose replies clankwall scored as AI. Muting uses this list. Recommended includes it, so while Recommended is on, switching this off hides no fewer posts.',
     }),
     Object.freeze({
       id: 'clankwall-all', name: 'clankwall: All flags', format: 'clankwall-ndjson', on: false, mute: false,
       url: 'https://clankwall.vogel.dev/api/accounts.ndjson',
       about: 'https://clankwall.vogel.dev/',
-      note: 'Every account clankwall flagged, AI or spam, mostly crypto spam. About half of those not on the AI list rest on a single flag, so expect some mistakes. Hides replies only.',
+      note: 'Every account clankwall flagged, AI or spam, mostly crypto spam. About half of those not on the AI list rest on a single flag, so expect some mistakes. Hides posts by these accounts; muting uses clankwall\'s AI flags alone.',
     }),
     // Fetched by the extension alone (userscript: false): the userscript's
     // @connect names clankwall's host only.
@@ -434,7 +434,7 @@
       id: 'levelsio', name: 'levelsio: Blocked for AI reply', format: 'text', on: false, mute: false, userscript: false,
       url: 'https://blockedforaireply.levels.io/api/usernames.txt',
       about: 'https://blockedforaireply.levels.io/',
-      note: 'Accounts @levelsio blocked, plus accounts clankwall flagged as AI. Some were blocked with a public "Blocked for AI reply" reply; most without one, many of them older blocks not yet reviewed. The list\'s page calls its flags judgment calls, not proof. Recommended includes the ones it marks confirmed, with AI or spam replies saved as evidence. Hides replies only.',
+      note: 'Accounts @levelsio blocked, plus accounts clankwall flagged as AI. Some were blocked with a public "Blocked for AI reply" reply; most without one, many of them older blocks not yet reviewed. The list\'s page calls its flags judgment calls, not proof. Recommended includes the ones it marks confirmed, with AI or spam replies saved as evidence. Hides posts by these accounts; muting uses clankwall\'s AI flags alone.',
     }),
   ]);
   const MUTE_LIST = 'clankwall-ai';
@@ -905,7 +905,7 @@
   // Accounts muting may visit, in order: the list, then the user's extra
   // accounts, then bots whose row is set to Mute on X. Never an Always-show
   // account, and never a bot whose row says anything else: muting one
-  // account-wide is a much bigger step than hiding its replies, so a bot is
+  // account-wide is a much bigger step than hiding its posts, so a bot is
   // muted only when the user picked that for it.
   function muteEligible(listHandles, settings) {
     const allow = parseAllowlist(settings && settings.allowlist);
@@ -1353,7 +1353,7 @@
       list: held ? host : new Set(handles || []).has(handle) ? host : null,
       extra: parseAllowlist(s.extraList).has(handle),
       allow: parseAllowlist(s.allowlist).has(handle),
-      // Whether AI Anti-Slop hides this account's replies on that page, with
+      // Whether AI Anti-Slop hides this account's posts on that page, with
       // hiding not paused. Posts hidden for tagging a bot are not counted.
       hidden: shouldHide(handle, {
         list: effectiveList(handles, s),
