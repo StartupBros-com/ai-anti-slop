@@ -624,7 +624,8 @@ pages (see [What gets hidden](#what-gets-hidden)), and the notice says so.
   close the tab. If the save is refused, the page goes back and the button's
   tooltip says why ("not saved: ..."). If the notice says it is checking the
   saved label, wait a moment and click again; the first click does not start
-  an Undo window or save a label.
+  an Undo window or save a label. If the saved label cannot be read, the
+  notice says why and nothing is saved.
 - An account already in Also hide is not added again. The button's tooltip
   says when the account is "on the list", "in Also hide" or "in Always show".
   An account in both boxes is shown: Always show wins.

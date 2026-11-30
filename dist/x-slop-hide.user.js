@@ -2390,6 +2390,7 @@
   const labels = new Map(); // post id -> 'slop' | 'not_slop' | null, once read
   const asked = new Set(); // post ids already asked, including failed reads
   const reading = new Set(); // post ids queued or in flight
+  const clickedUnread = new Set(); // post ids clicked while their read was pending
   const toRead = new Set();
   const notes = new Map(); // post id -> why the last click was not saved
 
@@ -2886,9 +2887,21 @@
           for (const id of ids) renderId(id);
         })
         // Leave failed reads unknown. Rescans do not retry them; the user's next click does.
-        .catch(() => {})
+        // A click waiting on the read is told why, as a refused save is.
+        .catch((e) => {
+          const reason = `could not read the saved label: ${String((e && e.message) || e || 'no answer')}`;
+          const waited = ids.filter((id) => clickedUnread.has(id));
+          for (const id of waited) {
+            notes.set(id, `not saved: ${reason}`);
+            renderId(id);
+          }
+          if (waited.length && !pending) showToast(`Not saved: ${reason}`, false);
+        })
         .finally(() => {
-          for (const id of ids) reading.delete(id);
+          for (const id of ids) {
+            reading.delete(id);
+            clickedUnread.delete(id);
+          }
         });
     }, 0);
   }
@@ -2947,6 +2960,7 @@
     // An unread label is not a known empty one. Retry a failed read, but do
     // not replay the click once it answers or disturb a different click's Undo.
     if (!force && !labels.has(t.id)) {
+      clickedUnread.add(t.id);
       readLabel(t.id);
       if (!pending) showToast('Checking the saved label. Try again in a moment.', false);
       return;

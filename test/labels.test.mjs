@@ -71,6 +71,7 @@ test('waiting for a saved label does not turn a clear into a repeat Slop label',
   click(t, button(t, '2', 'slop'));
   t.advance(UNDO_MS);
   assert.deepEqual(t.saves, [], 'a lookup in flight is neither a label nor an Undo timer');
+  await settle();
   assert.equal(reads, 1, 'clicking while waiting does not start duplicate reads');
   finish({ 2: 'slop' });
   await settle();
@@ -102,6 +103,30 @@ test('a failed saved-label read can retry on a click without guessing or polling
   click(t, button(t, '2', 'slop'));
   t.advance(UNDO_MS);
   assert.deepEqual(t.saves.map(({ label }) => label), [null]);
+});
+
+// A content script left running after the extension updates cannot read
+// storage at all: each click says why, as a refused save does, instead of
+// asking the user to try again forever.
+test('a saved-label read that keeps failing says why the click was not saved', async () => {
+  let reads = 0;
+  const t = runContent(page(THREAD), { pathname: PAGE, state: on(), clock: true, labels: {
+    read: () => { reads++; return Promise.reject(new Error('Extension context invalidated.')); },
+  } });
+  await settle();
+  assert.equal(tip(t, '2'), 'Hide as slop', 'a failed read with no click waiting says nothing');
+  click(t, button(t, '2', 'slop'));
+  assert.equal(toastText(t), 'Checking the saved label. Try again in a moment.');
+  await settle();
+  assert.equal(toastText(t), 'Not saved: could not read the saved label: Extension context invalidated.');
+  assert.equal(tip(t, '2'), 'Hide as slop (not saved: could not read the saved label: Extension context invalidated.)');
+  click(t, button(t, '2', 'slop'));
+  await settle();
+  assert.equal(toastText(t), 'Not saved: could not read the saved label: Extension context invalidated.');
+  t.advance(UNDO_MS);
+  assert.deepEqual(t.saves, []);
+  assert.equal(reads, 3);
+  assert.deepEqual(pressed(t, '2'), []);
 });
 
 test("with labelling on, a post's page gets one Hide as slop button on every post, the post it is about included, left of Grok and More at its top right", async () => {
