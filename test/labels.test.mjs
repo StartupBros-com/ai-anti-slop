@@ -129,6 +129,68 @@ test('a saved-label read that keeps failing says why the click was not saved', a
   assert.deepEqual(pressed(t, '2'), []);
 });
 
+test('a read that fails and then answers with a label drops the not-saved note', async () => {
+  const reads = [];
+  const t = runContent(page(THREAD), { pathname: PAGE, state: on(), clock: true, labels: {
+    read: (ids) => {
+      reads.push([...ids]);
+      return reads.length <= 2 ? Promise.reject(new Error('busy')) : { 2: 'slop' };
+    },
+  } });
+  await settle();
+  click(t, button(t, '2', 'slop'));
+  await settle();
+  assert.equal(tip(t, '2'), 'Hide as slop (not saved: could not read the saved label: busy)');
+  click(t, button(t, '2', 'slop'));
+  await settle();
+  assert.deepEqual(pressed(t, '2'), ['slop']);
+  assert.equal(tip(t, '2'), 'Labelled slop: click to remove the label', 'a read that answers clears the note it left');
+  t.advance(UNDO_MS);
+  assert.deepEqual(t.saves, []);
+});
+
+// The label can become known while a read is still out (another tab saved
+// one). If that read then fails, the post's label is not in doubt: no note,
+// and none for Undo to bring back.
+test('a read that fails after the label became known leaves no note for Undo to restore', async () => {
+  let fail;
+  const t = runContent(page(THREAD), { pathname: PAGE, state: on(), clock: true, labels: {
+    read: (ids) => (ids.length === 1 ? new Promise((_, reject) => { fail = reject; }) : Promise.reject(new Error('first'))),
+  } });
+  await settle();
+  click(t, button(t, '2', 'slop'));
+  await settle();
+  t.labelChange('2', null);
+  fail(new Error('late'));
+  await settle();
+  assert.equal(tip(t, '2'), 'Hide as slop', 'no not-saved note on a post whose label is known');
+  assert.equal(toastText(t), 'Checking the saved label. Try again in a moment.', 'no Not saved notice either');
+  click(t, button(t, '2', 'slop'));
+  assert.deepEqual(pressed(t, '2'), ['slop']);
+  click(t, undoBtn(t));
+  await settle();
+  assert.equal(tip(t, '2'), 'Hide as slop', 'Undo brings back no stale note');
+});
+
+test('a read that fails after labelling is switched off shows no notice', async () => {
+  let fail;
+  const t = runContent(page(THREAD), { pathname: PAGE, state: on(), clock: true, labels: {
+    read: (ids) => (ids.length === 1 ? new Promise((_, reject) => { fail = reject; }) : Promise.reject(new Error('first'))),
+  } });
+  await settle();
+  click(t, button(t, '2', 'slop'));
+  assert.equal(toastText(t), 'Checking the saved label. Try again in a moment.');
+  await settle();
+  t.push(stateWith([], { labeling: false }));
+  await settle();
+  fail(new Error('late'));
+  await settle();
+  assert.equal(absent(toast(t)), true, 'no Not saved notice while labelling is off');
+  t.push(on());
+  await settle();
+  assert.equal(tip(t, '2'), 'Hide as slop', 'no note from a read that failed while labelling was off');
+});
+
 test("with labelling on, a post's page gets one Hide as slop button on every post, the post it is about included, left of Grok and More at its top right", async () => {
   const t = runContent(page(THREAD), { pathname: PAGE, state: on(), labels: {} });
   await settle();

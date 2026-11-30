@@ -2870,6 +2870,9 @@
     }
   }
 
+  const READ_FAILED = 'could not read the saved label: ';
+  const isReadNote = (note) => typeof note === 'string' && note.startsWith(`not saved: ${READ_FAILED}`);
+
   // Read stored labels for posts as their buttons appear, a batch at a time.
   function readLabel(id) {
     if (reading.has(id)) return;
@@ -2882,21 +2885,30 @@
       toRead.clear();
       Promise.resolve()
         .then(() => adapter.getLabels ? adapter.getLabels(ids) : {})
-        .then((got) => {
-          for (const id of ids) if (!labels.has(id)) labels.set(id, (got && got[id]) || null);
-          for (const id of ids) renderId(id);
-        })
-        // Leave failed reads unknown. Rescans do not retry them; the user's next click does.
-        // A click waiting on the read is told why, as a refused save is.
-        .catch((e) => {
-          const reason = `could not read the saved label: ${String((e && e.message) || e || 'no answer')}`;
-          const waited = ids.filter((id) => clickedUnread.has(id));
-          for (const id of waited) {
-            notes.set(id, `not saved: ${reason}`);
-            renderId(id);
-          }
-          if (waited.length && !pending) showToast(`Not saved: ${reason}`, false);
-        })
+        .then(
+          (got) => {
+            for (const id of ids) {
+              if (!labels.has(id)) labels.set(id, (got && got[id]) || null);
+              // A note left by an earlier failed read no longer holds.
+              if (isReadNote(notes.get(id))) notes.delete(id);
+            }
+            for (const id of ids) renderId(id);
+          },
+          // Leave failed reads unknown. Rescans do not retry them; the user's next click does.
+          // A click waiting on the read is told why, as a refused save is.
+          (e) => {
+            const reason = `${READ_FAILED}${String((e && e.message) || e || 'no answer')}`;
+            // Only a click still waiting: labelling on and the label still
+            // unknown (another tab may have stored one meanwhile).
+            const waited = labeling ? ids.filter((id) => clickedUnread.has(id) && !labels.has(id)) : [];
+            for (const id of waited) {
+              notes.set(id, `not saved: ${reason}`);
+              renderId(id);
+            }
+            if (waited.length && !pending) showToast(`Not saved: ${reason}`, false);
+          },
+        )
+        .catch(() => {})
         .finally(() => {
           for (const id of ids) {
             reading.delete(id);
@@ -3329,6 +3341,7 @@
     }
     labels.set(id, label || null);
     asked.add(id);
+    if (isReadNote(notes.get(id))) notes.delete(id);
     renderId(id);
   }
 
