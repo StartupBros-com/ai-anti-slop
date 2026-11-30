@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AI Anti-Slop – Hide AI spam accounts on X",
-  "version": "0.11.1",
-  "description": "Hides x.com posts by accounts on a self-updating AI-reply spam list, and can mute them on X, daily or all at once. No X API.",
+  "name": "AI Anti-Slop – Hide AI reply bots and spam on X (Twitter)",
+  "version": "0.11.2",
+  "description": "Hides X (Twitter) posts by AI reply bots on clankwall's list, levelsio's confirmed Blocked for AI Reply list or your own. No X API.",
   "homepage_url": "https://github.com/StartupBros-com/ai-anti-slop",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "alarms"],
