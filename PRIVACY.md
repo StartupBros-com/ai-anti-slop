@@ -93,10 +93,12 @@ so when the extension is installed, at browser start when a refresh is due,
 every 6 hours, when you click **Refresh list now** in the popup, when you add
 a list, and when you switch one on that has no stored copy or one 6 hours old
 or more, unless its last try failed less than 30 minutes ago. A list that is
-off is not downloaded.
+off is not downloaded, unless a list that is on uses the same address. Lists
+that are on and use the same address share one download per refresh (0.11.2
+and earlier download it once for each list).
 
 - The Recommended list is on unless you switch it off (0.9.0 and earlier do
-  not have it). Each download fetches three files:
+  not have it). It uses three files:
   `https://clankwall.vogel.dev/api/usernames.txt`,
   `https://blockedforaireply.levels.io/api/accounts.ndjson` (about 1 MB on
   2026-11-21) and `https://ai-anti-slop.startupbros.com/v1/list.ndjson`, the
