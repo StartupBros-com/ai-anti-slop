@@ -13,7 +13,7 @@ the store added an `update_url` to `manifest.json` and a
 `_metadata/verified_contents.json`. The release zip also carries `PRIVACY.md`,
 `README.md` and `src/userscript-adapter.js`, which the store zip leaves out.
 
-What to enter in the Chrome Web Store developer dashboard for AI Anti-Slop 0.11.2,
+What to enter in the Chrome Web Store developer dashboard for AI Anti-Slop 0.11.3,
 field by field. 0.10.0 was submitted on 2026-11-21, in place of 0.9.0, whose
 review (since 2026-11-19) was cancelled; the store still served 0.8.0 that day.
 On 2026-11-23 (UTC) the store served 0.10.0: its package was the
@@ -50,7 +50,7 @@ from the v0.11.1 tag, 13 of its 14 files byte for byte, `manifest.json` the
 same once the store's `update_url` line is removed (#99).
 
 0.11.2 was submitted for review on 2026-11-30 at 07:03 UTC, with automatic
-publishing on; the store serves 0.11.1 until the review passes. The package was
+publishing on. The package was
 the store zip built from the v0.11.2 tag (948810f), 102,803 bytes. The submit
 changed the package and the description to what this file has; every other
 field already matched it. 0.11.2 changes the Name and
@@ -65,6 +65,17 @@ by a listed account and finds no bot by itself, and it names levelsio's
 confirmed accounts, because the whole of levelsio's list is off by default.
 0.11.2 also carries #94 and #112, which fix two problems on the settings
 page. No permission, data use or other field changes.
+On 2026-11-30 the store served 0.11.2: its package was the store package built
+from the v0.11.2 tag, 13 of its 14 files byte for byte, `manifest.json` the
+same once the store's `update_url` line is removed (#121).
+
+0.11.3 is written for a submit that has not been made. It changes no field but
+the package. It carries #119 and #126 (a Hide as slop click made before the
+post's saved label has been read changes nothing and asks to try again, and
+says why when the label cannot be read), #115 (lists
+on the same address share one download per refresh) and #125 (the settings
+page says a list hides posts, where it said replies). No permission, data use
+or listing text changes.
 
 Sharing labels is new
 in 0.10.0, so these were written for the first submit that carries it: the

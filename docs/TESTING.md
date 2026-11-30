@@ -940,6 +940,30 @@ answered by a local server: the same 28 checks as the update to 0.11.1, 28 of
 `pnpm check` on the branch: 523 of 523 extension tests and 66 of 66 server
 tests.
 
+## Updating to 0.11.3, in Chromium
+
+On 2026-11-30 the 0.11.3 release branch (0.11.2 with #115, #119, #125 and #126)
+was loaded over older versions in headless Chromium 157.0.8103.50 through
+playwright-core 1.65.1, each time in a fresh profile, by the same steps as the
+update to 0.11.1 above.
+
+**From 0.11.2** (the v0.11.2 release's extension files), against the real
+lists, with x.com mapped to a closed port. 0.11.2 installed and fetched its
+lists. After the files were replaced by the branch's, the worker reported
+0.11.3 with the same permissions and hosts, and refreshed Recommended in about
+1.5 seconds: 2,527 accounts, no error. The settings page read "Hiding posts by
+2,527 accounts on 2 lists." and the popup "2527 accounts on 2 lists" with no
+error. After the update the only addresses asked were the three files
+Recommended reads, each once: clankwall's is no longer asked a second time for
+the AI flags list (#115).
+
+**From 0.10.0** (the v0.10.0 release's extension files), with every host
+answered by a local server: the same 28 checks as the update to 0.11.2, 28 of
+28 passed. The worker reported 0.11.3.
+
+`pnpm check` on the branch: 532 of 532 extension tests and 66 of 66 server
+tests.
+
 ## The hidden-post note and the sharing card in Chromium
 
 On 2026-11-22 (2026-11-23 UTC) the unpacked extension from the tree committed

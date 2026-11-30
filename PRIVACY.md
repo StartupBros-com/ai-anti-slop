@@ -3,12 +3,13 @@
 AI Anti-Slop (formerly Human Replies Only and x-slop-hide) hides posts on x.com
 by accounts on a public list of AI-reply spam accounts. The browser extension
 can also mute those accounts on X, and can save labels you give to posts.
-This policy covers the extension and the userscript, version 0.11.2. 0.11.0
+This policy covers the extension and the userscript, version 0.11.3. 0.11.0
 sends the day a label was made where 0.10.0 sent a hash of the post's words,
 and adds a note on hidden posts with Not slop and a card on x.com that offers
 sharing after a saved Hide as slop until you answer it. 0.11.1 reads the tier
-of levelsio's list from the field that list now uses, and 0.11.2 changes the
-extension's name and summary in the Chrome Web Store; neither collects anything
+of levelsio's list from the field that list now uses, 0.11.2 changes the
+extension's name and summary in the Chrome Web Store, and 0.11.3 shares one
+download between lists on the same address; none of them collects anything
 new. Where an earlier version differs, it says so. Last updated 2026-11-30.
 
 ## In short
