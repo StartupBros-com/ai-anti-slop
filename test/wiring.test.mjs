@@ -2832,7 +2832,7 @@ test('popup: a stopped day does not also say a check is waiting', async () => {
 
 // ------------------------------------------------------------------ lists
 //
-// Choosing which lists hide replies. Muting reads the AI list's record alone;
+// Choosing which lists hide posts. Muting reads the AI list's record alone;
 // every other list only hides. Handles are invented.
 
 const AI_URL = 'https://clankwall.vogel.dev/api/usernames.txt';
@@ -3297,8 +3297,8 @@ test('settings page: the Lists section is first, retitled, and shows the four bu
   assert.equal(s.document.querySelector('.brand').textContent, 'AI Anti-Slop');
   assert.equal(s.document.querySelector('main section').id, 'listsCard');
   assert.equal(s.document.querySelector('#listsCard h2').textContent, 'Lists');
-  assert.equal(s.document.querySelector('#listsCard > p').textContent, 'Replies by any account on a list that is on are hidden. Always show, in the popup, beats every list.');
-  assert.equal(s.$('summary').textContent, 'Hiding replies from 2 accounts on 2 lists.');
+  assert.equal(s.document.querySelector('#listsCard > p').textContent, 'Posts by any account on a list that is on are hidden. Always show, in the popup, beats every list.');
+  assert.equal(s.$('summary').textContent, 'Hiding posts by 2 accounts on 2 lists.');
   assert.deepEqual([...s.document.querySelectorAll('#listRows h3')].map((h) => h.textContent), ['Built in', 'Added by you · 0 of 5']);
   assert.equal(s.$('ownRows').hidden, true, 'no empty list of added lists');
   assert.deepEqual(rows(s).map((r) => r.getAttribute('data-list')), ['recommended', 'clankwall-ai', 'clankwall-all', 'levelsio']);
@@ -3308,7 +3308,7 @@ test('settings page: the Lists section is first, retitled, and shows the four bu
   assert.equal(lev.querySelector('label').textContent, 'levelsio: Blocked for AI reply');
   assert.equal(lev.querySelector('input').checked, false);
   assert.equal(stat(s, 'levelsio'), 'Off');
-  assert.match(lev.textContent, /The list's page calls its flags judgment calls, not proof\. Recommended includes the ones it marks confirmed, with AI or spam replies saved as evidence\. Hides replies only\./);
+  assert.match(lev.textContent, /The list's page calls its flags judgment calls, not proof\. Recommended includes the ones it marks confirmed, with AI or spam replies saved as evidence\. Hides posts by these accounts; muting uses clankwall's AI flags alone\./);
   assert.equal(lev.querySelector('a').getAttribute('href'), 'https://blockedforaireply.levels.io/');
   assert.equal(lev.querySelector('button'), null, 'a built-in list has no Remove');
   assert.equal(ai.querySelector('label').textContent, 'clankwall: AI flags');
@@ -3439,7 +3439,7 @@ test('settings page: an added list shows its error, what to do, and Remove; Remo
       'Until then it hides the 1 account from the last good download.',
     reported: 'Reported: HTTP 404',
   });
-  assert.equal(s.$('summary').textContent, 'Hiding replies from 1 account on 4 lists. 2 lists need a look.');
+  assert.equal(s.$('summary').textContent, 'Hiding posts by 1 account on 4 lists. 2 lists need a look.');
   assert.equal(a.querySelector('a'), null, 'an added list has no About link');
   s.click('rm-uabc');
   await settle();
@@ -3914,7 +3914,7 @@ test('settings page: a failed built-in list says when it tries again, and a stal
   });
   assert.equal(failNote(s, 'clankwall-ai'), null, 'not downloaded yet is not a failure');
   assert.equal(stat(s, 'clankwall-ai'), 'Not downloaded yet');
-  assert.equal(s.$('summary').textContent, 'Hiding replies from 3 accounts on 4 lists. 2 lists need a look.');
+  assert.equal(s.$('summary').textContent, 'Hiding posts by 3 accounts on 4 lists. 2 lists need a look.');
   // Switched off, a list shows no failure.
   flip(s, 'clankwall-all', false);
   await settle();
@@ -3961,7 +3961,20 @@ test('settings page: the summary says when no list is on and when hiding is paus
   assert.equal(off.$('summary').textContent, 'No list is on.');
   const paused = loadSettings({ 'xsh:list': record(['h1'], AI_URL), 'xsh:settings': { paused: true } });
   await settle();
-  assert.equal(paused.$('summary').textContent, 'Hiding is paused in the popup. When it is on, it hides replies from 1 account on 2 lists.');
+  assert.equal(paused.$('summary').textContent, 'Hiding is paused in the popup. When it is on, it hides posts by 1 account on 2 lists.');
+});
+
+// Lists hide every post by a listed account, not only replies (#122), and
+// only clankwall's AI flags is used for muting.
+test('settings page: no text says a list hides replies only; the summary says posts', async () => {
+  const repliesOnly = /\b(?:hides?|hiding)\s+replies\b|\breplies\s+only\b|\breplies\s+by\s+any\b|\bno\s+fewer\s+replies\b/i;
+  for (const l of lib.subscriptions({})) assert.doesNotMatch(l.note || '', repliesOnly, l.id);
+  for (const paused of [false, true]) {
+    const s = loadSettings({ 'xsh:list': record(['h1'], AI_URL), 'xsh:settings': { paused, lists: { 'clankwall-all': true, levelsio: true } } });
+    await settle();
+    assert.match(s.$('summary').textContent, /\bposts by 1 account on 4 lists\./);
+    assert.doesNotMatch(s.document.body.textContent, repliesOnly);
+  }
 });
 
 test('settings page: an open About stays open when the lists draw again', async () => {
@@ -4157,9 +4170,9 @@ test('Recommended: the settings page shows it first and on, with its note and a 
   assert.equal(rec.querySelector('input').checked, true);
   assert.equal(rec.querySelector('input').disabled, false);
   assert.equal(stat(s, 'recommended'), '5 accounts · updated just now');
-  assert.equal(s.$('summary').textContent, 'Hiding replies from 5 accounts on 2 lists.');
+  assert.equal(s.$('summary').textContent, 'Hiding posts by 5 accounts on 2 lists.');
   assert.equal(rec.querySelector('details summary').textContent, 'About Recommended');
-  assert.match(rec.textContent, /AI Anti-Slop's pick: clankwall's AI flags; the accounts levelsio's list marks confirmed, each with the AI or spam replies it saved as evidence; and the readers' list, the accounts three or more AI Anti-Slop readers who share their labels reported as slop\. Both sites say their flags are not proof, and the readers' list counts reports, which are not proof either\. Hides replies only; muting uses clankwall's AI flags\./);
+  assert.match(rec.textContent, /AI Anti-Slop's pick: clankwall's AI flags; the accounts levelsio's list marks confirmed, each with the AI or spam replies it saved as evidence; and the readers' list, the accounts three or more AI Anti-Slop readers who share their labels reported as slop\. Both sites say their flags are not proof, and the readers' list counts reports, which are not proof either\. Hides posts by these accounts; muting uses clankwall's AI flags alone\./);
   assert.deepEqual(
     [...rec.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent, a.getAttribute('target'), a.getAttribute('rel')]),
     [
@@ -4174,7 +4187,7 @@ test('Recommended: the settings page shows it first and on, with its note and a 
   await settle();
   assert.deepEqual(s.chrome.store['xsh:settings'], { lists: { recommended: false } });
   assert.equal(stat(s, 'recommended'), 'Off');
-  assert.equal(s.$('summary').textContent, 'Hiding replies from 2 accounts on 1 list.');
+  assert.equal(s.$('summary').textContent, 'Hiding posts by 2 accounts on 1 list.');
 });
 
 test('Recommended: in the default state the popup counts both lists', async () => {

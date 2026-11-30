@@ -344,8 +344,8 @@
     const lists = `${plural(accounts, 'account', 'accounts')}`;
     const sum = $('summary');
     if (!on.length) sum.replaceChildren('No list is on.');
-    else if (s.paused) sum.replaceChildren('Hiding is paused in the popup. When it is on, it hides replies from ', h('strong', {}, lists), ` on ${plural(on.length, 'list', 'lists')}.`);
-    else sum.replaceChildren('Hiding replies from ', h('strong', {}, lists), ` on ${plural(on.length, 'list', 'lists')}.`);
+    else if (s.paused) sum.replaceChildren('Hiding is paused in the popup. When it is on, it hides posts by ', h('strong', {}, lists), ` on ${plural(on.length, 'list', 'lists')}.`);
+    else sum.replaceChildren('Hiding posts by ', h('strong', {}, lists), ` on ${plural(on.length, 'list', 'lists')}.`);
     if (failing && on.length) sum.append(' ', h('span', { class: 'bad' }, `${plural(failing, 'list needs', 'lists need')} a look.`));
 
     swap(
@@ -361,7 +361,7 @@
     $('ownH').textContent = `Added by you · ${own.length} of ${max}`;
     $('addHint').textContent =
       'A text file with one handle per line, such as an Also hide export or a raw Gist link. ' +
-      `Lists you add hide replies only; muting uses clankwall's AI flags alone. ${own.length} of ${max} added.`;
+      `Lists you add hide posts; muting uses clankwall's AI flags alone. ${own.length} of ${max} added.`;
 
     $('hideFully').checked = s.hideFully === true;
 
