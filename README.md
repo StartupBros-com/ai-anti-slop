@@ -306,7 +306,8 @@ seconds after.
   and only in the extension: the userscript cannot fetch levelsio's file or
   the readers' list. It is on after the update that adds it, as on a new
   install, until you switch it off. When AI flags is on too, the extension
-  downloads their shared file once per refresh and checks it for both lists.
+  downloads their shared file once per refresh and checks it for both lists
+  (0.11.2 and earlier download it once for each list).
 - **The readers' list** is the part of Recommended that AI Anti-Slop's server
   builds from the labels readers chose to [share](#sharing-labels). Each
   install counts once per account, by its newest label on any of the account's
@@ -890,7 +891,8 @@ The privacy policy, with what each storage key holds, is
 - It clicks only in a tab the background worker opened for a visit. The worker
   hands that tab its job once, so a reload of the tab does not click again.
 - The extension's own code sends two kinds of network request, both from
-  the background worker. The first is a list fetch for each list that is on:
+  the background worker. The first is a list fetch for each list that is on
+  (lists on the same address share one fetch per refresh):
   clankwall's at `clankwall.vogel.dev` (the only host permission), levelsio's
   at `blockedforaireply.levels.io`, and each list you add at its own address.
   Recommended, which starts on, fetches one file from each of those two hosts

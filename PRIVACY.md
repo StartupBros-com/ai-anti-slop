@@ -93,8 +93,9 @@ so when the extension is installed, at browser start when a refresh is due,
 every 6 hours, when you click **Refresh list now** in the popup, when you add
 a list, and when you switch one on that has no stored copy or one 6 hours old
 or more, unless its last try failed less than 30 minutes ago. A list that is
-off is not downloaded for that list. If two enabled lists use the same address,
-the extension shares the download within that refresh.
+off is not downloaded, unless a list that is on uses the same address. Lists
+that are on and use the same address share one download per refresh (0.11.2
+and earlier download it once for each list).
 
 - The Recommended list is on unless you switch it off (0.9.0 and earlier do
   not have it). It uses three files:
