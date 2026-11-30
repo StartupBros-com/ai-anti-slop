@@ -13,7 +13,7 @@ the store added an `update_url` to `manifest.json` and a
 `_metadata/verified_contents.json`. The release zip also carries `PRIVACY.md`,
 `README.md` and `src/userscript-adapter.js`, which the store zip leaves out.
 
-What to enter in the Chrome Web Store developer dashboard for AI Anti-Slop 0.11.1,
+What to enter in the Chrome Web Store developer dashboard for AI Anti-Slop 0.11.2,
 field by field. 0.10.0 was submitted on 2026-11-21, in place of 0.9.0, whose
 review (since 2026-11-19) was cancelled; the store still served 0.8.0 that day.
 On 2026-11-23 (UTC) the store served 0.10.0: its package was the
@@ -45,6 +45,26 @@ marks confirmed, where it said the ones blocked with a public reply, and gives
 the Hide as slop icon to every post but the user's own (#107). The `storage`
 justification adds the Not slop click on the note, which 0.11.0 already saved
 as a label, and the host justification drops the page-owner exception.
+On 2026-11-30 the store served 0.11.1: its package was the store package built
+from the v0.11.1 tag, 13 of its 14 files byte for byte, `manifest.json` the
+same once the store's `update_url` line is removed (#99).
+
+0.11.2 was submitted for review on 2026-11-30 at 07:03 UTC, with automatic
+publishing on; the store serves 0.11.1 until the review passes. The package was
+the store zip built from the v0.11.2 tag (948810f), 102,803 bytes. The submit
+changed the package and the description to what this file has; every other
+field already matched it. 0.11.2 changes the Name and
+Summary, which come from the package, and the description's first sentence, so
+that the listing uses the words people search the store for (#121). On
+2026-11-30 a store search put the listing 4th for "ai reply spam" and outside
+the first 10 for "x spam", "twitter spam", "ai slop", "x reply bots",
+"twitter bots", "hide ai replies", "ai replies" and "blocked for ai reply";
+the listings that ranked put Twitter, bot or spam in their names. The Summary
+says "posts by AI reply bots on" a list, because the extension hides every post
+by a listed account and finds no bot by itself, and it names levelsio's
+confirmed accounts, because the whole of levelsio's list is off by default.
+0.11.2 also carries #94 and #112, which fix two problems on the settings
+page. No permission, data use or other field changes.
 
 Sharing labels is new
 in 0.10.0, so these were written for the first submit that carries it: the
@@ -80,13 +100,16 @@ Upload that zip under **Package**.
 **Name** and **Summary** come from `manifest.json` (`name`, `description`), so
 changing either takes a new upload:
 
-- Name: `AI Anti-Slop – Hide AI spam accounts on X`
-- Summary: `Hides x.com posts by accounts on a self-updating AI-reply spam list, and can mute them on X, daily or all at once. No X API.`
+- Name: `AI Anti-Slop – Hide AI reply bots and spam on X (Twitter)`
+- Summary: `Hides X (Twitter) posts by AI reply bots on clankwall's list, levelsio's confirmed Blocked for AI Reply list or your own. No X API.`
+
+Through 0.11.1 they were `AI Anti-Slop – Hide AI spam accounts on X` and
+`Hides x.com posts by accounts on a self-updating AI-reply spam list, and can mute them on X, daily or all at once. No X API.`
 
 **Description** (plain text; the store shows line breaks but no formatting):
 
 ```
-AI Anti-Slop hides posts on x.com by accounts on its Recommended list: clankwall's public list of AI-reply spam accounts (clankwall.vogel.dev), plus the accounts @levelsio's Blocked for AI reply list marks confirmed, with AI or spam replies saved as evidence (blockedforaireply.levels.io), plus the readers' list, the accounts that three or more AI Anti-Slop readers who share their labels reported as slop. The lists refresh every 6 hours. On the settings page you can switch Recommended off, switch on clankwall's wider All flags list, which adds accounts it flagged for spam, or the whole of levelsio's Blocked for AI reply list, or add a list of handles by its address. You can add accounts of your own, keep accounts you always want to see, and choose Show, Hide or Mute for six bots that answer when tagged, such as @grok and @AskPerplexity. A reply by any other account stays, however it was written, unless you turn on hiding posts that tag a bot set to Hide or Mute.
+AI Anti-Slop hides posts on X (Twitter) by AI reply bots and spam accounts on public lists. By default it hides posts on x.com by accounts on its Recommended list: clankwall's public list of AI-reply spam accounts (clankwall.vogel.dev), plus the accounts @levelsio's Blocked for AI reply list marks confirmed, with AI or spam replies saved as evidence (blockedforaireply.levels.io), plus the readers' list, the accounts that three or more AI Anti-Slop readers who share their labels reported as slop. The lists refresh every 6 hours. On the settings page you can switch Recommended off, switch on clankwall's wider All flags list, which adds accounts it flagged for spam, or the whole of levelsio's Blocked for AI reply list, or add a list of handles by its address. You can add accounts of your own, keep accounts you always want to see, and choose Show, Hide or Mute for six bots that answer when tagged, such as @grok and @AskPerplexity. A reply by any other account stays, however it was written, unless you turn on hiding posts that tag a bot set to Hide or Mute.
 
 HIDING
 - A post is hidden when its author is on a list you have switched on, in your Also hide box or a bot set to Hide or Mute, unless the author is in Always show or you opened that account's own page. Quotes and mentions stay visible, except that an optional setting hides posts that tag a bot set to Hide or Mute.
@@ -190,7 +213,7 @@ characters, over the limit.
 | Content scripts on `x.com`, `twitter.com`, `mobile.x.com`, `mobile.twitter.com` | The content script reads each post's author handle to hide posts by listed accounts. X serves the same pages on all four hosts. It reads the user's own handle from X's navigation bar, so a post by the user is never hidden for tagging a bot and muting runs only as the account that turned it on. With labels on (the default), it adds a Hide as slop icon to each post's header, except, once X shows who is logged in, on the user's own posts, and reads a post's text only when the user clicks it. With muting on, it clicks X's own Mute item, or Unmute for an account it muted that left the list, only in a background tab the extension opened for one account, and reads the user's muted-accounts page in another tab the extension opened, to confirm earlier mutes. |
 
 **Remote code:** the dashboard asked no remote-code question when 0.7.1,
-0.11.0 or 0.11.1 was submitted, so nothing was entered. If it asks, the answer is No: all
+0.11.0, 0.11.1 or 0.11.2 was submitted, so nothing was entered. If it asks, the answer is No: all
 JavaScript ships in the package, and the lists it downloads are data, read and
 never run: plain text with one handle per line, or JSON lines. Of clankwall's
 JSON lines only the `username` field is read; of levelsio's, which the
@@ -255,8 +278,8 @@ carries the Limited Use statement on the project's own page.
   submitting item." and left the draft as it was. After a page reload a second
   press submitted. The Status page then read **Pending review**, and the item's
   ⋮ menu offered **Defer publish**, which it shows only while automatic
-  publishing is on. 0.11.1's submit, later that day, went through on the first
-  press.
+  publishing is on. 0.11.1's submit, later that day, and 0.11.2's, on
+  2026-11-30, went through on the first press.
 - Decide before submitting. As the dashboard stood on 2026-11-17: while a
   review was pending with automatic publishing on, the item's ⋮ menu (in the
   header of its Store listing page; the Status page has none) offered **Defer
