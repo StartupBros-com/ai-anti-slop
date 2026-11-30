@@ -69,8 +69,10 @@ On 2026-11-30 the store served 0.11.2: its package was the store package built
 from the v0.11.2 tag, 13 of its 14 files byte for byte, `manifest.json` the
 same once the store's `update_url` line is removed (#121).
 
-0.11.3 is written for a submit that has not been made. It changes no field but
-the package. It carries #119 and #126 (a Hide as slop click made before the
+0.11.3 was submitted for review on 2026-11-30 at 19:53 UTC, with automatic
+publishing on; the store serves 0.11.2 until the review passes. The package was
+the store zip built from the v0.11.3 tag (d9b438a), 103,850 bytes. The submit
+changed only the package; every other field already matched this file. It carries #119 and #126 (a Hide as slop click made before the
 post's saved label has been read changes nothing and asks to try again, and
 says why when the label cannot be read), #115 (lists
 on the same address share one download per refresh) and #125 (the settings
@@ -224,7 +226,7 @@ characters, over the limit.
 | Content scripts on `x.com`, `twitter.com`, `mobile.x.com`, `mobile.twitter.com` | The content script reads each post's author handle to hide posts by listed accounts. X serves the same pages on all four hosts. It reads the user's own handle from X's navigation bar, so a post by the user is never hidden for tagging a bot and muting runs only as the account that turned it on. With labels on (the default), it adds a Hide as slop icon to each post's header, except, once X shows who is logged in, on the user's own posts, and reads a post's text only when the user clicks it. With muting on, it clicks X's own Mute item, or Unmute for an account it muted that left the list, only in a background tab the extension opened for one account, and reads the user's muted-accounts page in another tab the extension opened, to confirm earlier mutes. |
 
 **Remote code:** the dashboard asked no remote-code question when 0.7.1,
-0.11.0, 0.11.1 or 0.11.2 was submitted, so nothing was entered. If it asks, the answer is No: all
+0.11.0, 0.11.1, 0.11.2 or 0.11.3 was submitted, so nothing was entered. If it asks, the answer is No: all
 JavaScript ships in the package, and the lists it downloads are data, read and
 never run: plain text with one handle per line, or JSON lines. Of clankwall's
 JSON lines only the `username` field is read; of levelsio's, which the
@@ -289,8 +291,8 @@ carries the Limited Use statement on the project's own page.
   submitting item." and left the draft as it was. After a page reload a second
   press submitted. The Status page then read **Pending review**, and the item's
   ⋮ menu offered **Defer publish**, which it shows only while automatic
-  publishing is on. 0.11.1's submit, later that day, and 0.11.2's, on
-  2026-11-30, went through on the first press.
+  publishing is on. 0.11.1's submit, later that day, and 0.11.2's and 0.11.3's,
+  on 2026-11-30, went through on the first press.
 - Decide before submitting. As the dashboard stood on 2026-11-17: while a
   review was pending with automatic publishing on, the item's ⋮ menu (in the
   header of its Store listing page; the Status page has none) offered **Defer
