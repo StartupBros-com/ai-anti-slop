@@ -2,7 +2,7 @@
 // shaped like x.com's: the post the page is about first, replies under it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { post, page as bare, headIcons, meLink, runContent, stateWith, tick } from './helpers.mjs';
+import { click, post, page as bare, headIcons, meLink, runContent, stateWith, tick } from './helpers.mjs';
 
 // x.com as it is when logged in: the sidebar's profile link is drawn with the
 // posts, unless a test draws its own. bare() is a page without it.
@@ -39,14 +39,6 @@ const toast = (t) => t.document.querySelector('[data-xsh-toast]');
 const toastText = (t) => toast(t).querySelector('[data-xsh-toast-text]').textContent;
 const toastOpen = (t) => !toast(t).querySelector('[data-xsh-toast-box]').hasAttribute('hidden');
 const undoBtn = (t) => toast(t).querySelector('[data-xsh-undo]');
-
-// A click as the user makes it (`trusted`), or as a page script makes it.
-function click(t, el, trusted = true) {
-  const e = new t.window.Event('click', { bubbles: true, cancelable: true });
-  Object.defineProperty(e, 'isTrusted', { value: trusted });
-  el.dispatchEvent(e);
-  return e;
-}
 
 // Every change to the page's nodes and attributes while `ticks` pass.
 async function changesOver(t, ticks = 5) {
