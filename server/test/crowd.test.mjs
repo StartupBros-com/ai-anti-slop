@@ -1,10 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { world, slopFrom, keyOf, RULES, T0, HOUR, DAY, SECRET } from './helpers.mjs';
+import { world, slopFrom, keyOf, RULES, T0, HOUR, DAY, SECRET, mapListRows } from './helpers.mjs';
 
 const OLD = T0 - 10 * DAY;
-const listed = async (w, now = T0) => (await w.body(now)).split('\n').filter(Boolean).map((l) => JSON.parse(l).username);
+const listed = (w, now = T0) => mapListRows(w, (row) => row.username, now);
+
+test('list row fixture keeps wire order and duplicates and rejects invalid rows', async () => {
+  const r1 = { username: 'zulu', reporters: 3 };
+  const r2 = { username: 'alpha', reporters: 5 };
+  const times = [];
+  const response = {
+    body: async (now) => {
+      times.push(now);
+      return `\n${JSON.stringify(r1)}\n\n${JSON.stringify(r2)}\n${JSON.stringify(r2)}\n`;
+    },
+  };
+  const name = (row) => row.username;
+  assert.deepEqual(await mapListRows(response, name), ['zulu', 'alpha', 'alpha']);
+  assert.deepEqual(await mapListRows(response, (row) => row.reporters, T0 + HOUR), [3, 5, 5]);
+  assert.deepEqual(times, [T0, T0 + HOUR]);
+  assert.deepEqual(await mapListRows({ body: async () => '' }, name), []);
+  await assert.rejects(mapListRows({ body: async () => '{}\n \n' }, name), SyntaxError);
+  await assert.rejects(mapListRows({ body: async () => 'null\nnot-json\n' }, name), TypeError);
+});
 
 test('1. fewer than 3 aged reporters never list; 3 across 2 threads and 2 nets list', async () => {
   const w = world();

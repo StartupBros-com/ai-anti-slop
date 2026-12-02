@@ -52,3 +52,8 @@ export async function slopFrom(w, handleName, ids, { when, nets = 3, threads } =
     k++;
   }
 }
+
+/** Read the published rows in wire order, discarding empty lines only. */
+export async function mapListRows(w, project, now = T0) {
+  return (await w.body(now)).split('\n').filter(Boolean).map((line) => project(JSON.parse(line)));
+}
