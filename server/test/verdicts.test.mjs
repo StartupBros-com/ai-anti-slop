@@ -4,15 +4,12 @@
 // either.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { world, slopFrom, keyOf, T0, HOUR, DAY } from './helpers.mjs';
+import { world, slopFrom, keyOf, T0, HOUR, DAY, mapListRows } from './helpers.mjs';
 
 const OLD = T0 - 10 * DAY;
 const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
-const entries = async (w, now = T0) =>
-  (await w.body(now)).split('\n').filter(Boolean).map((l) => {
-    const o = JSON.parse(l);
-    return [o.username, o.reporters];
-  });
+const entries = (w, now = T0) =>
+  mapListRows(w, (row) => [row.username, row.reporters], now);
 const names = async (w, now = T0) => (await entries(w, now)).map((e) => e[0]);
 const say = (w, i, label, handle, status, thread, now, extra = {}) =>
   w.report(i, [{ label, handle, status: String(status), thread: String(thread), ...extra }], { now, ip: `10.0.${i % 2}.5` });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { world, slopFrom, keyOf, RULES, build, T0, HOUR, DAY } from './helpers.mjs';
+import { world, slopFrom, keyOf, RULES, build, T0, HOUR, DAY, mapListRows } from './helpers.mjs';
 
 // Each post is by its own account, so every accepted report is its own verdict row.
 const item = (status) => ({ label: 'slop', handle: 'acct' + status, status: String(status), thread: '1' });
@@ -158,7 +158,7 @@ test('veto: not_slop counts only from aged installs and only once the report is 
   const notSlop = (w, ids, at) =>
     Promise.all(ids.map((i) => w.report(i, [{ label: 'not_slop', handle: 'target', status: String(9000 + i), thread: '900' }], { now: at, ip: `10.9.${i % 3}.5` })));
   const OLD = T0 - 10 * DAY;
-  const listedNames = async (w) => (await w.body()).split('\n').filter(Boolean).map((l) => JSON.parse(l).username).filter((n) => n === 'target');
+  const listedNames = async (w) => (await mapListRows(w, (row) => row.username)).filter((n) => n === 'target');
 
   // Fresh installs registered the same day veto nothing.
   const a = world();
