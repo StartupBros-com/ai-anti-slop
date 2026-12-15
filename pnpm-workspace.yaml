@@ -1,0 +1,7 @@
+# Release-age floor for every pnpm resolve of this project, Renovate's lock refresh included:
+# pnpm skips a version published less than this many minutes ago, and fails when no version in
+# range is old enough. Renovate passes pnpm no floor of its own (home-infrastructure#1373).
+# 2 days is the shortest age Renovate waits (security fixes), so the floor never refuses an
+# update Renovate proposes. pnpm 10.16 and later read it here, from the workspace file beside
+# the lock; server/pnpm-workspace.yaml holds the same floor for server/pnpm-lock.yaml.
+minimumReleaseAge: 2880
