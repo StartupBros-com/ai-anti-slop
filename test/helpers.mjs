@@ -11,6 +11,14 @@ export const lib = createRequire(import.meta.url)('../src/lib.js');
 
 export const tick = () => new Promise((r) => setTimeout(r, 0));
 
+// A click as the user makes it (`trusted`), or as a page script makes it.
+export function click(t, el, trusted = true) {
+  const e = new t.window.Event('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(e, 'isTrusted', { value: trusted });
+  el.dispatchEvent(e);
+  return e;
+}
+
 // A post shaped like x.com's markup as observed live on 2026-11-03: the
 // author's links sit in the first [data-testid="User-Name"]; a quoted post is a
 // [role="link"] card inside the article carrying its own User-Name block.

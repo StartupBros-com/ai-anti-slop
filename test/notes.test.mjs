@@ -3,7 +3,7 @@
 // are invented.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { post, page as bare, meLink, runContent, stateWith, tick, lib } from './helpers.mjs';
+import { click, post, page as bare, meLink, runContent, stateWith, tick, lib } from './helpers.mjs';
 
 const ME = 'me_user';
 const page = (cells) => bare([meLink(ME), ...cells]);
@@ -26,13 +26,6 @@ const toast = (t) => t.document.querySelector('[data-xsh-toast]');
 const toastText = (t) => toast(t).querySelector('[data-xsh-toast-text]').textContent;
 const undoBtn = (t) => toast(t).querySelector('[data-xsh-undo]');
 const card = (t) => t.document.querySelector('[data-xsh-consent]');
-
-function click(t, el, trusted = true) {
-  const e = new t.window.Event('click', { bubbles: true, cancelable: true });
-  Object.defineProperty(e, 'isTrusted', { value: trusted });
-  el.dispatchEvent(e);
-  return e;
-}
 
 function key(t, name) {
   const e = new t.window.Event('keydown', { bubbles: true, cancelable: true });
